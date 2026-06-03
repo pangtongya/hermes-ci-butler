@@ -1,0 +1,29 @@
+# Example: CI auto-fix workflow for a Node.js project
+name: AI Butler
+
+on:
+  # Trigger on CI failures
+  check_run:
+    types: [completed]
+  # Trigger on new PRs
+  pull_request:
+    types: [opened, synchronize]
+  # Trigger on new issues
+  issues:
+    types: [opened]
+
+jobs:
+  ai-butler:
+    runs-on: ubuntu-latest
+    # Only run when something needs attention
+    if: |
+      (github.event_name == 'check_run' && github.event.check_run.conclusion == 'failure') ||
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issues' && github.event.action == 'opened')
+    steps:
+      - name: Hermes CI Butler
+        uses: pangtongya/hermes-ci-butler@v1
+        with:
+          hermes_endpoint: ${{ secrets.HERMES_ENDPOINT }}
+          task: auto
+          max_fix_attempts: 3

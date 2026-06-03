@@ -1,0 +1,43 @@
+name: 'Hermes CI Butler'
+description: 'AI-powered CI fixer and PR reviewer — auto-fix failures, review code, and resolve issues'
+author: 'pangtongya'
+branding:
+  icon: 'zap'
+  color: 'purple'
+
+inputs:
+  hermes_endpoint:
+    description: 'Hermes Agent webhook endpoint URL'
+    required: true
+  task:
+    description: 'Task type: fix-ci, review-pr, triage-issue, or auto'
+    required: false
+    default: 'auto'
+  max_fix_attempts:
+    description: 'Max attempts to fix CI (default: 3)'
+    required: false
+    default: '3'
+  github_token:
+    description: 'GitHub token for API calls'
+    required: true
+    default: ${{ github.token }}
+  model:
+    description: 'AI model to use (default: auto)'
+    required: false
+    default: 'auto'
+
+outputs:
+  result:
+    description: 'Task result: fixed, reviewed, or error message'
+  pr_url:
+    description: 'URL of fix PR (if created)'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  env:
+    HERMES_ENDPOINT: ${{ inputs.hermes_endpoint }}
+    TASK: ${{ inputs.task }}
+    MAX_ATTEMPTS: ${{ inputs.max_fix_attempts }}
+    GITHUB_TOKEN: ${{ inputs.github_token }}
+    MODEL: ${{ inputs.model }}
